@@ -174,6 +174,7 @@ def parser():
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('doctor', help='Report dependency and conversion capabilities.')
     a = sub.add_parser('init', help='Create a local personal workspace.'); a.add_argument('path')
+    a = sub.add_parser('fact-counts', help='Count experiences by confirmation state without printing personal details.'); a.add_argument('master')
     a = sub.add_parser('validate', help='Validate a master fact file.'); a.add_argument('master')
     a = sub.add_parser('import', help='Inspect DOCX/PDF; convert legacy DOC if possible.')
     a.add_argument('path'); a.add_argument('--purpose', choices=['resume', 'template', 'both'], default='resume'); a.add_argument('--converted-docx')
@@ -212,6 +213,16 @@ def dispatch(args):
     if args.command == 'init':
         from rw.workspace import initialize_workspace
         return initialize_workspace(args.path), 0
+    if args.command == 'fact-counts':
+        from rw.core import STATUSES, validate_master
+        master = read_json(args.master)
+        issues = validate_master(master)
+        if any(i.get('severity') in ('error', 'blocking') for i in issues):
+            return {'ok': False, 'error': 'Invalid master fact file. Run validate for details.'}, 2
+        counts = {status: 0 for status in sorted(STATUSES)}
+        for experience in master.get('experiences', []):
+            counts[experience.get('status', 'pending')] += 1
+        return {'ok': True, 'total': sum(counts.values()), 'by_status': counts}, 0
     if args.command == 'validate':
         from rw.core import validate_master
         issues = validate_master(read_json(args.master))

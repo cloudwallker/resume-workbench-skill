@@ -118,3 +118,7 @@ Build the ZIP locally before using the ZIP installer. The installer checks archi
 Project contributor: [cloudwallker](https://github.com/cloudwallker).
 
 Released under the [MIT License](LICENSE), © 2026 [cloudwallker](https://github.com/cloudwallker). The installed skill includes its own LICENSE copy. Third-party dependencies and user-provided resumes or reference templates retain their respective rights and licenses.
+
+## Command-line usage
+
+Run `resume.py fact-counts master.json` to see how many experience records are confirmed, pending, missing or conflicting. The output contains counts only.

@@ -45,6 +45,16 @@ class CliTests(unittest.TestCase):
     def call(self, *args):
         return subprocess.run([sys.executable, '-X', 'utf8', str(CLI), *map(str,args)], capture_output=True, text=True, encoding='utf-8')
 
+    def test_fact_counts_excludes_profile_and_experience_text(self):
+        path = CLI.parent.parent / 'assets/examples/technical-zh.json'
+        result = self.call('fact-counts', path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        facts = json.loads(path.read_text(encoding='utf-8'))
+        counts = json.loads(result.stdout)
+        self.assertEqual(counts['total'], len(facts['experiences']))
+        self.assertEqual(sum(counts['by_status'].values()), counts['total'])
+        self.assertNotIn(facts['profile']['name'], result.stdout)
+
     def test_doctor_returns_json_capability_report(self):
         result=self.call('doctor')
         self.assertEqual(result.returncode,0,result.stderr)
