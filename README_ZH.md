@@ -118,3 +118,7 @@ python tools/install_skill.py dist/resume-workbench-0.1.0.zip --skills-dir "<个
 项目贡献者：[cloudwallker](https://github.com/cloudwallker)。
 
 采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。安装的技能包内也保留 LICENSE 副本。第三方依赖、用户提供的简历和参考模板仍遵循各自的权利与许可。
+
+## 命令行用法
+
+使用 `resume.py fact-counts master.json` 按确认状态统计经历条数。输出可用于跟踪材料准备进度，仅包含计数。
