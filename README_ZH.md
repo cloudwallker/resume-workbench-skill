@@ -118,3 +118,9 @@ python tools/install_skill.py dist/resume-workbench-0.1.0.zip --skills-dir "<个
 项目贡献者：[cloudwallker](https://github.com/cloudwallker)。
 
 采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。安装的技能包内也保留 LICENSE 副本。第三方依赖、用户提供的简历和参考模板仍遵循各自的权利与许可。
+
+筛选简历材料前，可先解析 UTF-8 岗位描述，查看任职资格、技能职责及关键词。
+
+```console
+python skills/resume-workbench/scripts/resume.py requirements job.txt
+```
