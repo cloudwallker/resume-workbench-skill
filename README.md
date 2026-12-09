@@ -118,3 +118,9 @@ Build the ZIP locally before using the ZIP installer. The installer checks archi
 Project contributor: [cloudwallker](https://github.com/cloudwallker).
 
 Released under the [MIT License](LICENSE), © 2026 [cloudwallker](https://github.com/cloudwallker). The installed skill includes its own LICENSE copy. Third-party dependencies and user-provided resumes or reference templates retain their respective rights and licenses.
+
+Inspect a role before choosing resume evidence. Supply a UTF-8 job description to list requirements and matching keywords.
+
+```console
+python skills/resume-workbench/scripts/resume.py requirements job.txt
+```
