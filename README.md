@@ -124,3 +124,5 @@ Inspect a role before choosing resume evidence. Supply a UTF-8 job description t
 ```console
 python skills/resume-workbench/scripts/resume.py requirements job.txt
 ```
+
+Job descriptions can use `3+ years` or `2+ 年` for experience thresholds. A sentence-ending period no longer prevents a match on technical terms such as Node.js, C++ or C#.

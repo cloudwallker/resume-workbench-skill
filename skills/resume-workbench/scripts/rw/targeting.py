@@ -3,7 +3,7 @@ from copy import deepcopy
 import re
 
 NOTICE = '关键词启发式辅助；文本相似不证明满足任职资格，需由用户核对实际经历和资格。'
-QUALIFICATION = re.compile(r'学历|本科|硕士|博士|学位|证书|资格|持有|执照|\d+\s*年|[一二三四五六七八九十]+年|degree|bachelor|master|phd|certif|licen[sc]e|\d+\s*years?', re.I)
+QUALIFICATION = re.compile(r'学历|本科|硕士|博士|学位|证书|资格|持有|执照|\d+\s*\+?\s*年|[一二三四五六七八九十]+年|(?<![a-z0-9_])(?:degrees?|bachelors?|masters?|ph\.?d|certificates?|certifications?|certified|licen[sc]es?|\d+\s*\+?\s*years?)(?![a-z0-9_])', re.I)
 KNOWN_TERMS = ('数据分析', '内容运营', '用户运营', '社区运营', '项目管理', '客户服务', '财务', '会计', '注册会计师', '营销', '销售', '沟通', '团队', '本科', '硕士', '博士', '研究', '教学', 'Python', 'SQL', 'Java', 'Excel', 'Power BI', 'Tableau', 'JavaScript', 'React', 'Linux')
 
 
@@ -16,7 +16,10 @@ def _contains(text, keyword):
 def _keywords(text):
     lowered = text.casefold()
     keywords = [term.casefold() for term in KNOWN_TERMS if _contains(lowered, term.casefold())]
-    keywords += re.findall(r'[a-z][a-z0-9+#.\-]{1,}', lowered)
+    for token in re.findall(r'[a-z][a-z0-9+#.\-]{1,}', lowered):
+        word = token.rstrip('.-')
+        if len(word) > 1:
+            keywords.append(word)
     if not keywords:
         for phrase in re.findall(r'[\u4e00-\u9fff]{2,}', text):
             phrase = re.sub(r'^(岗位要求|任职要求|要求|必须|熟悉|具备|负责|具有|能够|擅长|经验|技能)+', '', phrase)

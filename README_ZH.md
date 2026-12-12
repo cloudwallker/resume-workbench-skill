@@ -124,3 +124,5 @@ python tools/install_skill.py dist/resume-workbench-0.1.0.zip --skills-dir "<个
 ```console
 python skills/resume-workbench/scripts/resume.py requirements job.txt
 ```
+
+岗位描述支持 `3+ years`、`2+ 年` 等年限写法。匹配 Node.js、C++、C# 等技术词时会保留词内符号并去掉句末英文句点。

@@ -4,6 +4,21 @@ from rw.targeting import analyze_jd, recommend_experiences
 
 
 class TargetingTests(unittest.TestCase):
+    def test_technical_punctuation_and_experience_thresholds(self):
+        rows = analyze_jd("Mastering C++ and Node.js.\n3+ years in C#.\n要求：2+ 年经验\nPh.D. in CS")["requirements"]
+        self.assertEqual([r["kind"] for r in rows], [
+            "skill_or_responsibility", "qualification", "qualification", "qualification"])
+        self.assertIn("node.js", rows[0]["keywords"])
+        self.assertIn("c++", rows[0]["keywords"])
+        self.assertIn("c#", rows[1]["keywords"])
+        self.assertNotIn("node.js.", rows[0]["keywords"])
+
+    def test_terminal_period_does_not_hide_matching_technical_evidence(self):
+        master = {"experiences": [{"id": "demo", "title": "Node.js", "kind": "project",
+                                   "status": "confirmed", "bullets": []}]}
+        report = recommend_experiences(master, "Node.js.")
+        self.assertEqual(report["candidates"][0]["matched_requirement_ids"], ["r1"])
+
     def test_requirements_keep_qualification_and_language_context(self):
         report = analyze_jd('岗位要求：\n1. 本科及以上学历\n2. 熟悉 Python 和 SQL\n3. 三年以上数据分析经验')
         self.assertEqual(len(report['requirements']), 3)
