@@ -126,3 +126,5 @@ python skills/resume-workbench/scripts/resume.py requirements job.txt
 ```
 
 Job descriptions can use `3+ years` or `2+ 年` for experience thresholds. A sentence-ending period no longer prevents a match on technical terms such as Node.js, C++ or C#.
+
+Matching accepts full-width spellings such as `Ｐｙｔｈｏｎ` and `Ｃ＋＋` in both the job description and confirmed experience. Decimal experience requirements such as `2.5 年` retain the leading digit. A calendar year such as `2026年` alone no longer triggers the experience flag.

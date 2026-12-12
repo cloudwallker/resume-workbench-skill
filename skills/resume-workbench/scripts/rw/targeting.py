@@ -1,9 +1,10 @@
 """Transparent keyword hints, never an ATS score or a qualification decision."""
 from copy import deepcopy
 import re
+import unicodedata
 
 NOTICE = '关键词启发式辅助；文本相似不证明满足任职资格，需由用户核对实际经历和资格。'
-QUALIFICATION = re.compile(r'学历|本科|硕士|博士|学位|证书|资格|持有|执照|\d+\s*\+?\s*年|[一二三四五六七八九十]+年|(?<![a-z0-9_])(?:degrees?|bachelors?|masters?|ph\.?d|certificates?|certifications?|certified|licen[sc]es?|\d+\s*\+?\s*years?)(?![a-z0-9_])', re.I)
+QUALIFICATION = re.compile(r'学历|本科|硕士|博士|学位|证书|资格|持有|执照|(?<![\d.])\d{1,2}(?:\.\d+)?\s*\+?\s*年|[一二三四五六七八九十]+年|(?<![a-z0-9_])(?:degrees?|bachelors?|masters?|ph\.?d|certificates?|certifications?|certified|licen[sc]es?|\d+\s*\+?\s*years?)(?![a-z0-9_])', re.I)
 KNOWN_TERMS = ('数据分析', '内容运营', '用户运营', '社区运营', '项目管理', '客户服务', '财务', '会计', '注册会计师', '营销', '销售', '沟通', '团队', '本科', '硕士', '博士', '研究', '教学', 'Python', 'SQL', 'Java', 'Excel', 'Power BI', 'Tableau', 'JavaScript', 'React', 'Linux')
 
 
@@ -14,7 +15,7 @@ def _contains(text, keyword):
 
 
 def _keywords(text):
-    lowered = text.casefold()
+    lowered = unicodedata.normalize('NFKC', text).casefold()
     keywords = [term.casefold() for term in KNOWN_TERMS if _contains(lowered, term.casefold())]
     for token in re.findall(r'[a-z][a-z0-9+#.\-]{1,}', lowered):
         word = token.rstrip('.-')
@@ -33,11 +34,11 @@ def analyze_jd(text):
         raise ValueError('JD 必须为文本。')
     requirements = []
     for raw in re.split(r'[\r\n;；]+', text):
-        line = re.sub(r'^\s*(?:[-*•]|\d+[.)、]|[一二三四五六七八九十]+[、.])\s*', '', raw).strip()
+        line = re.sub(r'^\s*(?:[-*•]|\d+(?:[.](?!\d)|[)、])|[一二三四五六七八九十]+[、.])\s*', '', raw).strip()
         line = re.sub(r'^(?:岗位要求|任职要求|要求|Requirements|Qualifications)\s*[:：]\s*', '', line, flags=re.I)
         if not line or re.fullmatch(r'(?:岗位要求|任职要求|要求|Requirements|Qualifications)\s*[:：]?', line, re.I):
             continue
-        requirements.append({'id': f'r{len(requirements) + 1}', 'text': line, 'kind': 'qualification' if QUALIFICATION.search(line) else 'skill_or_responsibility', 'keywords': _keywords(line)})
+        requirements.append({'id': f'r{len(requirements) + 1}', 'text': line, 'kind': 'qualification' if QUALIFICATION.search(unicodedata.normalize('NFKC', line)) else 'skill_or_responsibility', 'keywords': _keywords(line)})
     return {'requirements': requirements, 'method': 'keyword_heuristic', 'notice': NOTICE}
 
 
@@ -67,7 +68,7 @@ def recommend_experiences(master, jd_text, limit=3):
             if not isinstance(metrics, list) or any(not isinstance(m, dict) or m.get('basis') not in {'measured', 'user_confirmed'} for m in metrics):
                 continue
             text_parts.append(str(bullet.get('text', '')))
-        haystack = ' '.join(text_parts).casefold()
+        haystack = unicodedata.normalize('NFKC', ' '.join(text_parts)).casefold()
         reasons = []
         matched = []
         for requirement in requirements:
