@@ -179,6 +179,7 @@ def parser():
     a = sub.add_parser('import', help='Inspect DOCX/PDF; convert legacy DOC if possible.')
     a.add_argument('path'); a.add_argument('--purpose', choices=['resume', 'template', 'both'], default='resume'); a.add_argument('--converted-docx')
     a = sub.add_parser('analyze-template'); a.add_argument('path')
+    a = sub.add_parser('requirements', help='Inspect the job description before selecting resume material.'); a.add_argument('jd')
     a = sub.add_parser('tailor', help='Explain JD requirements and candidate experience recommendations.')
     a.add_argument('--master', required=True); a.add_argument('--jd', required=True); a.add_argument('--limit', type=int, default=3)
     a = sub.add_parser('github', help='Read public repository evidence without running repository code.')
@@ -245,6 +246,9 @@ def dispatch(args):
         from rw.templates import analyze_template
         analysis = analyze_template(args.path)
         return analysis, 0 if analysis.get('ok') else 2
+    if args.command == 'requirements':
+        from rw.targeting import analyze_jd
+        return analyze_jd(Path(args.jd).read_text(encoding='utf-8-sig')), 0
     if args.command == 'tailor':
         from rw.targeting import recommend_experiences
         return recommend_experiences(read_json(args.master), Path(args.jd).read_text(encoding='utf-8-sig'), args.limit), 0

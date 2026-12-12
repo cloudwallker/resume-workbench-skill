@@ -119,6 +119,16 @@ Project contributor: [cloudwallker](https://github.com/cloudwallker).
 
 Released under the [MIT License](LICENSE), © 2026 [cloudwallker](https://github.com/cloudwallker). The installed skill includes its own LICENSE copy. Third-party dependencies and user-provided resumes or reference templates retain their respective rights and licenses.
 
+Inspect a role before choosing resume evidence. Supply a UTF-8 job description to list requirements and matching keywords.
+
+```console
+python skills/resume-workbench/scripts/resume.py requirements job.txt
+```
+
+Job descriptions can use `3+ years` or `2+ 年` for experience thresholds. A sentence-ending period no longer prevents a match on technical terms such as Node.js, C++ or C#.
+
+Matching accepts full-width spellings such as `Ｐｙｔｈｏｎ` and `Ｃ＋＋` in both the job description and confirmed experience. Decimal experience requirements such as `2.5 年` retain the leading digit. A calendar year such as `2026年` alone no longer triggers the experience flag.
+
 ## Command-line usage
 
 Run `resume.py fact-counts master.json` to see how many experience records are confirmed, pending, missing or conflicting. The output contains counts only.

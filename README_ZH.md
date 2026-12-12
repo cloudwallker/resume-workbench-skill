@@ -119,6 +119,16 @@ python tools/install_skill.py dist/resume-workbench-0.1.0.zip --skills-dir "<个
 
 采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。安装的技能包内也保留 LICENSE 副本。第三方依赖、用户提供的简历和参考模板仍遵循各自的权利与许可。
 
+筛选简历材料前，可先解析 UTF-8 岗位描述，查看任职资格、技能职责及关键词。
+
+```console
+python skills/resume-workbench/scripts/resume.py requirements job.txt
+```
+
+岗位描述支持 `3+ years`、`2+ 年` 等年限写法。匹配 Node.js、C++、C# 等技术词时会保留词内符号并去掉句末英文句点。
+
+岗位和已确认经历可跨全半角匹配 `Ｐｙｔｈｏｎ`、`Ｃ＋＋` 等技术词，保留原文。`2.5 年` 不再被误删前半段，单独出现的 `2026年` 不再被当成工作年限。
+
 ## 命令行用法
 
 使用 `resume.py fact-counts master.json` 按确认状态统计经历条数。输出可用于跟踪材料准备进度，仅包含计数。
