@@ -132,3 +132,5 @@ python skills/resume-workbench/scripts/resume.py requirements job.txt
 ## 命令行用法
 
 使用 `resume.py fact-counts master.json` 按确认状态统计经历条数。输出可用于跟踪材料准备进度，仅包含计数。
+
+运行 `tailor` 后，可在候选经历的匹配理由中对照 `matched_keywords` 与 `unmatched_keywords`。例如岗位同时要求 Python 和 SQL，只有 Python 的经历会单列 SQL 供核对。未提及某个词并不能证明缺乏相应技能。

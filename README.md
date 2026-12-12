@@ -132,3 +132,5 @@ Matching accepts full-width spellings such as `Ｐｙｔｈｏｎ` and `Ｃ＋�
 ## Command-line usage
 
 Run `resume.py fact-counts master.json` to see how many experience records are confirmed, pending, missing or conflicting. The output contains counts only.
+
+When `tailor` links a requirement to an experience, read `unmatched_keywords` alongside `matched_keywords` under each candidate’s reasons. If the role asks for Python and SQL, a Python-only record still flags SQL for review. Missing words alone cannot establish a skill gap.

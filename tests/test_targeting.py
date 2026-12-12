@@ -4,6 +4,16 @@ from rw.targeting import analyze_jd, recommend_experiences
 
 
 class TargetingTests(unittest.TestCase):
+    def test_partial_match_is_scoped_to_one_confirmed_experience(self):
+        inputs = {"experiences": [{"id": term, "title": term, "status": "confirmed"}
+                                  for term in ["Python", "SQL"]]}
+        result = recommend_experiences(inputs, "Python and SQL\nPython")
+        python, sql = result["candidates"]
+        self.assertEqual(python["reasons"][0]["unmatched_keywords"], ["sql"])
+        self.assertEqual(python["reasons"][1]["unmatched_keywords"], [])
+        self.assertEqual(sql["reasons"][0]["unmatched_keywords"], ["python"])
+        self.assertEqual(sql["matched_requirement_ids"], ["r1"])
+
     def test_full_width_terms_and_dates_keep_original_evidence(self):
         jd = "2026年项目计划\n2.5 年工作经验\n３＋ 年经验\nＰｙｔｈｏｎ 和 C＋＋"
         rows = analyze_jd(jd)["requirements"]

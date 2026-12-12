@@ -71,12 +71,19 @@ def recommend_experiences(master, jd_text, limit=3):
         haystack = unicodedata.normalize('NFKC', ' '.join(text_parts)).casefold()
         reasons = []
         matched = []
+        # Repeated requirements often share terms. Cache only within this experience.
+        hits = {}
         for requirement in requirements:
-            terms = [term for term in requirement['keywords'] if _contains(haystack, term)]
+            for term in requirement['keywords']:
+                if term not in hits:
+                    hits[term] = _contains(haystack, term)
+            terms = [term for term in requirement['keywords'] if hits[term]]
             if terms:
                 evidence[requirement['id']].append(experience.get('id'))
                 matched.append(requirement['id'])
-                reasons.append({'requirement_id': requirement['id'], 'matched_keywords': terms, 'explanation': '已确认经历含相关关键词，需复核实际职责和资格。'})
+                missing = [term for term in requirement['keywords'] if not hits[term]]
+                reasons.append({'requirement_id': requirement['id'], 'matched_keywords': terms,
+                                'unmatched_keywords': missing, 'explanation': '已确认经历含相关关键词，需复核实际职责和资格。'})
         if not requirements:
             reasons.append({'explanation': '未提供 JD，按已确认经历的原始顺序提供通用版候选。'})
         elif not reasons:
