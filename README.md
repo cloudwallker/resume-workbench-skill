@@ -134,3 +134,7 @@ Matching accepts full-width spellings such as `Ｐｙｔｈｏｎ` and `Ｃ＋�
 Run `resume.py fact-counts master.json` to see how many experience records are confirmed, pending, missing or conflicting. The output contains counts only.
 
 When `tailor` links a requirement to an experience, read `unmatched_keywords` alongside `matched_keywords` under each candidate’s reasons. If the role asks for Python and SQL, a Python-only record still flags SQL for review. Missing words alone cannot establish a skill gap.
+
+## Diversify experience suggestions
+
+Run `python skills/resume-workbench/scripts/resume.py tailor --master master.json --jd job.txt --limit 3 --diversify` to prioritize confirmed experiences that add keyword matches on more job-description lines. Each suggestion lists `additional_requirement_ids`. Ties preserve the usual ranking. Check the evidence yourself before selecting material for a resume.

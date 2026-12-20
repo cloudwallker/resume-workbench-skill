@@ -42,7 +42,32 @@ def analyze_jd(text):
     return {'requirements': requirements, 'method': 'keyword_heuristic', 'notice': NOTICE}
 
 
-def recommend_experiences(master, jd_text, limit=3):
+def _diverse_shortlist(candidates, limit):
+    """Greedily cover new JD lines, breaking ties with the existing ranking."""
+    remaining = list(candidates)
+    chosen = []
+    covered = set()
+    while remaining and len(chosen) < limit:
+        def gain(candidate):
+            return set(candidate['matched_requirement_ids']) - covered
+
+        index = max(range(len(remaining)), key=lambda i: len(gain(remaining[i])))
+        candidate = remaining.pop(index)
+        fresh = gain(candidate)
+        if not fresh:
+            # All remaining candidates tie. Preserve their original ranking.
+            remaining.insert(index, candidate)
+            for fallback in remaining[:limit - len(chosen)]:
+                chosen.append(dict(fallback, additional_requirement_ids=[]))
+            break
+        chosen.append(dict(candidate, additional_requirement_ids=[
+            key for key in candidate['matched_requirement_ids'] if key in fresh
+        ]))
+        covered.update(fresh)
+    return chosen
+
+
+def recommend_experiences(master, jd_text, limit=3, *, diversify=False):
     if not isinstance(master, dict) or not isinstance(master.get('experiences', []), list):
         raise ValueError('主资料经历必须为数组。')
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
@@ -97,4 +122,5 @@ def recommend_experiences(master, jd_text, limit=3):
         matching = evidence[requirement['id']]
         if not matching or requirement['kind'] == 'qualification':
             gaps.append({'requirement_id': requirement['id'], 'requirement': requirement['text'], 'reason': '资格、年限或学历需人工核对；关键词不构成满足证明。' if requirement['kind'] == 'qualification' else '已确认经历中未找到相关关键词证据。', 'related_experience_ids': matching})
-    return {'requirements': deepcopy(requirements), 'candidates': candidates[:limit], 'selected_ids': [c['id'] for c in candidates[:limit]], 'gaps': gaps, 'method': analysis['method'], 'notice': NOTICE}
+    shortlist = _diverse_shortlist(candidates, limit) if diversify else candidates[:limit]
+    return {'requirements': deepcopy(requirements), 'candidates': shortlist, 'selected_ids': [c['id'] for c in shortlist], 'gaps': gaps, 'method': analysis['method'], 'notice': NOTICE}

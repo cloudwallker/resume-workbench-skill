@@ -4,6 +4,24 @@ from rw.targeting import analyze_jd, recommend_experiences
 
 
 class TargetingTests(unittest.TestCase):
+    def test_diversify_prefers_new_requirements_without_mutating_or_including_pending_facts(self):
+        master = {"experiences": [
+            {"id": "A", "title": "SQL Python", "status": "confirmed"},
+            {"id": "B", "title": "SQL Python", "status": "confirmed"},
+            {"id": "C", "title": "Linux", "status": "confirmed"},
+            {"id": "D", "title": "SQL Python Linux", "status": "pending"},
+        ]}
+        before = copy.deepcopy(master)
+        jd = "SQL\nPython\nLinux"
+        regular = recommend_experiences(master, jd, 2)
+        self.assertEqual(regular["selected_ids"], ["A", "B"])
+        diverse = recommend_experiences(master, jd, 3, diversify=True)
+        self.assertEqual(diverse["selected_ids"], ["A", "C", "B"])
+        self.assertEqual([row["additional_requirement_ids"] for row in diverse["candidates"]],
+                         [["r1", "r2"], ["r3"], []])
+        self.assertEqual(recommend_experiences(master, jd, 0, diversify=True)["selected_ids"], [])
+        self.assertEqual(master, before)
+
     def test_partial_match_is_scoped_to_one_confirmed_experience(self):
         inputs = {"experiences": [{"id": term, "title": term, "status": "confirmed"}
                                   for term in ["Python", "SQL"]]}

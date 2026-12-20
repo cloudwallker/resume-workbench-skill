@@ -182,6 +182,7 @@ def parser():
     a = sub.add_parser('requirements', help='Inspect the job description before selecting resume material.'); a.add_argument('jd')
     a = sub.add_parser('tailor', help='Explain JD requirements and candidate experience recommendations.')
     a.add_argument('--master', required=True); a.add_argument('--jd', required=True); a.add_argument('--limit', type=int, default=3)
+    a.add_argument('--diversify', action='store_true', help='Prioritize confirmed experiences matching new JD requirements.')
     a = sub.add_parser('github', help='Read public repository evidence without running repository code.')
     a.add_argument('identifier'); a.add_argument('--limit', type=int, default=8)
     a = sub.add_parser('build', help='Build from confirmed facts; recommended IDs require explicit selection.')
@@ -251,7 +252,8 @@ def dispatch(args):
         return analyze_jd(Path(args.jd).read_text(encoding='utf-8-sig')), 0
     if args.command == 'tailor':
         from rw.targeting import recommend_experiences
-        return recommend_experiences(read_json(args.master), Path(args.jd).read_text(encoding='utf-8-sig'), args.limit), 0
+        return recommend_experiences(read_json(args.master), Path(args.jd).read_text(encoding='utf-8-sig'),
+                                     args.limit, diversify=args.diversify), 0
     if args.command == 'github':
         from rw.github import collect_github
         result = collect_github(args.identifier, args.limit)
